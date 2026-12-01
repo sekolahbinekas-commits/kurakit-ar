@@ -1,0 +1,55 @@
+PANDUAN SINGKAT KURAKIT AR
+==========================
+
+APA INI?
+Setiap karya punya kartu QR di mejanya. Orang tua scan QR dengan kamera HP, lalu
+muncul tampilan AR: kamera HP menampilkan meja, dan blueprint serta foto/video
+behind the scene melayang di sekitarnya. Putar HP pelan-pelan untuk melihat
+semuanya, ketuk untuk memperbesar, video ada suaranya. Tanpa install aplikasi.
+
+ISI FOLDER
+- admin.html  : halaman untuk memasukkan karya dan mencetak QR (dibuka di Chrome komputer)
+- ar.html     : halaman AR yang dibuka orang tua
+- index.html  : daftar semua karya
+- karya/      : foto & video setiap karya (diisi otomatis oleh admin)
+- data/       : data karya (diisi otomatis oleh admin)
+JANGAN diubah/dipindah isi folder assets, karya, dan data secara manual.
+
+LANGKAH-LANGKAH
+1. MASUKKAN KARYA (saat karya sudah jadi)
+   - Buka admin.html dengan Google Chrome di komputer
+     (klik dua kali file-nya, atau seret ke jendela Chrome).
+   - Klik "Pilih folder situs", pilih folder ini.
+   - Klik "+ Karya baru", isi judul, nama anak, kelas, cerita singkat.
+   - Tambah gambar blueprint, foto/video behind the scene (boleh langsung dari HP
+     yang dipindahkan ke komputer). Beri keterangan singkat, atur urutan dengan tombol panah.
+   - Klik "Simpan karya". Ulangi untuk karya lain.
+   - Hapus karya "Robot Botol (contoh)" kalau sudah tidak diperlukan.
+
+2. UNGGAH KE INTERNET (hosting)
+   - Unggah SELURUH folder ini ke layanan hosting situs statis gratis,
+     misalnya Netlify (fitur "drag and drop" folder), Cloudflare Pages, atau GitHub Pages.
+   - Hosting harus beralamat https:// supaya kamera HP boleh dipakai.
+   - Cek batas ukuran file di layanan yang dipilih. Video disarankan maksimal 1 menit.
+   - Setiap kali menambah/mengubah karya, unggah ulang seluruh folder.
+
+3. CETAK KARTU QR
+   - Di admin, isi "Alamat situs" (alamat dari hosting, mis. https://nama-situs.netlify.app/),
+     klik "Simpan pengaturan".
+   - Klik "Cetak semua kartu QR" (atau tombol "QR" di tiap karya), cetak di kertas A4.
+   - Gunting, lalu letakkan satu kartu di depan karya yang sesuai.
+
+4. TES SEBELUM HARI H
+   - Scan satu QR dengan iPhone dan satu dengan HP Android, coba "Mulai AR".
+   - Pastikan Wi-Fi/sinyal di lokasi pameran cukup kuat.
+
+TIPS MEDIA
+- Video: rekam secara vertikal atau horizontal, pendek (30-60 detik). Di iPhone, pilih
+  Pengaturan > Kamera > Format > "Paling Kompatibel" supaya bisa diputar di semua HP.
+- Blueprint: foto yang terang dan lurus, tulisan terbaca. Ukuran otomatis dikecilkan.
+- Suara cerita (opsional): rekaman suara anak/guru, format mp3/m4a/wav.
+
+JIKA ADA MASALAH
+- Orang tua menolak izin kamera -> pilih "Lihat tanpa kamera" (isi tetap bisa dilihat).
+- Panel tidak bergerak saat HP diputar -> izinkan "sensor gerak", atau geser layar dengan jari;
+  tombol ⌖ memusatkan ulang posisi panel.

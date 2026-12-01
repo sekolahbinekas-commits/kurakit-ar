@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>KURAKIT</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/ar.css">
+</head>
+<body>
+
+<!-- Layar pembuka -->
+<section id="intro" class="screen">
+  <div class="intro-card">
+    <div class="chip" id="introEvent">KURAKIT</div>
+    <h1 id="introTitle">Memuat…</h1>
+    <p class="maker" id="introMaker"></p>
+    <p class="hint">Lihat <b>blueprint</b> dan <b>behind the scene</b> karya ini langsung di layar HP.</p>
+    <button id="btnAR" class="btn primary" disabled>📷 Mulai AR</button>
+    <button id="btnList" class="btn" disabled>📄 Lihat tanpa kamera</button>
+    <p class="small">Untuk AR, izinkan akses kamera dan sensor gerak saat diminta. Tidak ada foto atau video yang disimpan.</p>
+  </div>
+</section>
+
+<!-- Tampilan AR -->
+<section id="ar" class="screen hidden">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="camFallback"></div>
+  <div id="stage"><div id="world"></div></div>
+  <div class="hud top">
+    <div class="hud-title" id="hudTitle"></div>
+    <div class="hud-btns">
+      <button id="btnCenter" class="icon" title="Pusatkan ulang">⌖</button>
+      <button id="btnToList" class="icon" title="Daftar">☰</button>
+      <button id="btnClose" class="icon" title="Tutup AR">✕</button>
+    </div>
+  </div>
+  <div class="hud bottom">
+    <div id="hudLabel">Putar HP pelan-pelan ke kanan</div>
+    <div id="dots"></div>
+  </div>
+</section>
+
+<!-- Tampilan daftar (tanpa kamera) -->
+<section id="list" class="screen hidden scroll">
+  <header class="list-head">
+    <button id="btnBackAR" class="icon">←</button>
+    <div>
+      <div class="chip" id="listEvent"></div>
+      <h2 id="listTitle"></h2>
+      <p class="maker" id="listMaker"></p>
+    </div>
+  </header>
+  <div id="listBody"></div>
+  <footer class="list-foot"><a href="index.html">Lihat semua karya</a></footer>
+</section>
+
+<!-- Pelihat layar penuh -->
+<div id="lightbox" class="hidden">
+  <button id="lbClose" class="icon">✕</button>
+  <div id="lbBody"></div>
+  <div id="lbCap"></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<script src="assets/ar.js"></script>
+</body>
+</html>

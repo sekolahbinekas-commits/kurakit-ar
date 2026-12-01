@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin KURAKIT AR</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+
+<!-- 1. Hubungkan folder -->
+<section id="vConnect" class="wrap">
+  <h1>Admin KURAKIT AR</h1>
+  <p class="lead">Halaman ini dipakai untuk memasukkan karya (blueprint &amp; behind the scene) dan mencetak kartu QR.</p>
+  <div class="box">
+    <ol>
+      <li>Buka halaman ini di <b>Google Chrome di komputer</b> (bukan di HP).</li>
+      <li>Klik tombol di bawah, lalu pilih <b>folder situs</b> ini (folder yang berisi file <code>admin.html</code> dan <code>ar.html</code>).</li>
+      <li>Semua yang Anda simpan akan langsung masuk ke folder itu.</li>
+    </ol>
+    <button id="btnPick" class="btn primary big">📁 Pilih folder situs</button>
+    <button id="btnResume" class="btn big hidden"></button>
+    <p id="connErr" class="err"></p>
+  </div>
+</section>
+
+<!-- 2. Daftar karya -->
+<section id="vMain" class="wrap hidden">
+  <header class="bar">
+    <h1>Admin KURAKIT AR</h1>
+    <span class="folder" id="folderName"></span>
+  </header>
+
+  <div class="box">
+    <h2>Pengaturan acara</h2>
+    <div class="grid2">
+      <label>Nama acara<input id="setNama" placeholder="KURAKIT"></label>
+      <label>Nama sekolah<input id="setSekolah" placeholder="Sekolah Binekas"></label>
+    </div>
+    <label>Alamat situs (setelah diunggah ke hosting)
+      <input id="setUrl" placeholder="contoh: https://kurakit-binekas.netlify.app/">
+    </label>
+    <p class="note">Alamat ini dipakai untuk membuat QR. Isi setelah situs ini diunggah ke hosting, lalu cetak kartu QR.</p>
+    <button id="btnSaveSet" class="btn">Simpan pengaturan</button>
+  </div>
+
+  <div class="row between">
+    <h2>Daftar karya <span id="count"></span></h2>
+    <div class="row">
+      <button id="btnPrintAll" class="btn">🖨 Cetak semua kartu QR</button>
+      <button id="btnNew" class="btn primary">＋ Karya baru</button>
+    </div>
+  </div>
+  <div id="karyaList"></div>
+  <p class="note">Setelah selesai menambah atau mengubah karya, unggah ulang <b>seluruh folder situs</b> ke hosting supaya perubahan terlihat oleh pengunjung.</p>
+</section>
+
+<!-- 3. Editor karya -->
+<section id="vEdit" class="wrap hidden">
+  <header class="bar">
+    <button id="btnBack" class="btn">← Kembali</button>
+    <h1 id="editTitle">Karya baru</h1>
+  </header>
+
+  <div class="box">
+    <label>Judul karya *<input id="fJudul" placeholder="contoh: Robot Botol"></label>
+    <div class="grid2">
+      <label>Nama pembuat<input id="fPembuat" placeholder="contoh: Aisyah"></label>
+      <label>Kelas<input id="fKelas" placeholder="contoh: Kelas 3"></label>
+    </div>
+    <label>Cerita singkat karya
+      <textarea id="fCerita" rows="4" placeholder="Dari mana idenya? Bagaimana membuatnya? Apa yang dipelajari?"></textarea>
+    </label>
+    <div class="fieldblock">
+      <b>Suara cerita (opsional)</b>
+      <p class="note">Rekaman suara anak atau guru menceritakan karya. Format mp3, m4a, atau wav.</p>
+      <div id="narasiRow" class="row"></div>
+      <input type="file" id="fNarasi" accept="audio/*" class="hidden">
+      <button id="btnNarasi" class="btn small">Pilih file suara</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Blueprint</h2>
+    <p class="note">Foto atau gambar rancangan karya. Foto dari HP otomatis dikecilkan supaya cepat dibuka.</p>
+    <div id="listBp" class="items"></div>
+    <input type="file" id="fBp" accept="image/*" multiple class="hidden">
+    <button id="btnBp" class="btn">＋ Tambah gambar blueprint</button>
+  </div>
+
+  <div class="box">
+    <h2>Behind the scene</h2>
+    <p class="note">Foto dan video proses pembuatan. Video disarankan pendek (maksimal 1 menit) agar ringan.</p>
+    <div id="listBts" class="items"></div>
+    <input type="file" id="fBts" accept="image/*,video/*" multiple class="hidden">
+    <button id="btnBts" class="btn">＋ Tambah foto / video</button>
+  </div>
+
+  <div class="savebar">
+    <span id="saveMsg"></span>
+    <button id="btnSave" class="btn primary big">💾 Simpan karya</button>
+  </div>
+</section>
+
+<!-- 4. Cetak kartu QR -->
+<section id="vPrint" class="hidden">
+  <div class="noprint bar wrap">
+    <button id="btnPrintBack" class="btn">← Kembali</button>
+    <h1>Kartu QR</h1>
+    <button id="btnDoPrint" class="btn primary">🖨 Cetak</button>
+  </div>
+  <p class="noprint wrap note">Cetak di kertas A4 (ukuran asli / 100%), lalu gunting di garis putus-putus. Letakkan satu kartu di depan karya yang sesuai.</p>
+  <div id="printArea"></div>
+</section>
+
+<div id="toast" class="hidden"></div>
+<script src="assets/qr.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>KURAKIT</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 30% 0,#1e3a8a,#0f172a 60%) fixed;color:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{padding:28px 18px 8px;max-width:760px;margin:0 auto}
+.chip{display:inline-block;background:#fcd34d;color:#1e293b;font-weight:800;letter-spacing:.08em;font-size:12px;padding:4px 10px;border-radius:99px}
+h1{margin:10px 0 4px;font-size:28px}
+p{color:#cbd5e1;line-height:1.5;margin:0}
+main{max-width:760px;margin:0 auto;padding:14px 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+a.k{display:block;text-decoration:none;color:inherit;background:#1e293b;border-radius:18px;overflow:hidden;border:1px solid #334155}
+a.k img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#0b1220}
+a.k div{padding:12px 14px}
+a.k b{display:block;font-size:17px;margin-bottom:2px}
+a.k span{font-size:13px;color:#94a3b8}
+.empty{grid-column:1/-1;text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<header><div class="chip" id="ev">KURAKIT</div><h1 id="sch">Pameran Karya Anak</h1><p>Pilih karya untuk melihat blueprint dan behind the scene-nya.</p></header>
+<main id="grid"></main>
+<script>
+fetch('data/karya.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+  const a=d.acara||{}; document.getElementById('ev').textContent=a.nama||'KURAKIT';
+  document.getElementById('sch').textContent=a.sekolah||'Pameran Karya Anak'; document.title=(a.nama||'KURAKIT');
+  const g=document.getElementById('grid'); const ks=d.karya||[];
+  if(!ks.length){g.innerHTML='<p class="empty">Belum ada karya.</p>';return;}
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  g.innerHTML=ks.map(k=>{
+    const f=(k.blueprint&&k.blueprint[0])?k.blueprint[0].file:(k.bts&&k.bts[0]?(k.bts[0].poster||k.bts[0].file):'');
+    const img=f&&!/\.(mp4|mov|webm)$/i.test(f)?'<img loading="lazy" alt="" src="karya/'+encodeURIComponent(k.id)+'/'+encodeURIComponent(f)+'">':'<img alt="">';
+    return '<a class="k" href="ar.html?k='+encodeURIComponent(k.id)+'">'+img+'<div><b>'+esc(k.judul)+'</b><span>'+esc([k.pembuat,k.kelas].filter(Boolean).join(' · '))+'</span></div></a>';
+  }).join('');
+}).catch(()=>{document.getElementById('grid').innerHTML='<p class="empty">Halaman belum bisa dimuat.</p>';});
+</script>
+</body>
+</html>
