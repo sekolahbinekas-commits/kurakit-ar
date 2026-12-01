@@ -1,0 +1,26 @@
+{
+  "acara": {
+    "nama": "KURAKIT",
+    "sekolah": "Sekolah Binekas",
+    "urlDasar": ""
+  },
+  "karya": [
+    {
+      "id": "contoh-01",
+      "contoh": true,
+      "judul": "Robot Botol (contoh)",
+      "pembuat": "Nama Anak",
+      "kelas": "Kelas 3",
+      "cerita": "Ini adalah karya contoh. Robot ini dibuat dari botol bekas dan kardus. Ganti teks ini dengan cerita asli dari anak atau guru: dari mana idenya, bagaimana cara membuatnya, dan apa yang dipelajari.",
+      "narasi": "narasi.mp3",
+      "blueprint": [
+        { "file": "blueprint-1.jpg", "ket": "Rancangan tampak depan beserta ukurannya" },
+        { "file": "blueprint-2.jpg", "ket": "Tampak samping dan daftar bahan" }
+      ],
+      "bts": [
+        { "jenis": "foto", "file": "bts-1.jpg", "ket": "Mengumpulkan dan membersihkan botol bekas" },
+        { "jenis": "video", "file": "bts-2.mp4", "poster": "bts-2-poster.jpg", "ket": "Proses merakit robot" }
+      ]
+    }
+  ]
+}
