@@ -175,7 +175,7 @@
     const Rt = rotFrom(a, b, g, screenAngle());
     Rc = Rc ? smooth(Rc, Rt, 0.35) : Rt;
     if (needRef && (sensorOn || performance.now() - t0 > 1300)) setReference();
-    const P = Math.round(window.innerHeight * 0.87);
+    const P = Math.round(window.innerHeight * 0.87 * zoom);
     $('#stage').style.perspective = P + 'px';
     $('#world').style.transform = 'translateZ(' + P + 'px) matrix3d(' + [
       Rc[0], -Rc[1], Rc[2], 0,
@@ -186,6 +186,8 @@
     if (!needRef) updateFocus();
     raf = requestAnimationFrame(loop);
   }
+  let zoom = 1;
+  const clampZ = (z) => Math.max(1, Math.min(3.5, z));
   let lastLab = '';
   function setLabel(t) { if (t !== lastLab) { lastLab = t; $('#hudLabel').textContent = t; } }
   function updateFocus() {
@@ -217,12 +219,13 @@
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try { ok = (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch (e) { ok = false; }
     }
-    show('ar'); t0 = performance.now(); arOn = true; sensorOn = false; Rc = null; needRef = true; yaw = 0; pitch = 0; focusIdx = -1; lastLab = '';
+    show('ar'); t0 = performance.now(); arOn = true; sensorOn = false; Rc = null; needRef = true; yaw = 0; pitch = 0; focusIdx = -1; lastLab = ''; zoom = 1;
     buildWorld();
     $('#cam').classList.add('off');
     window.addEventListener('deviceorientation', onOrient);   // tetap dipasang; kalau ditolak, tidak ada data masuk
     startCam();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    toast('Cubit dua jari atau tombol ＋ − untuk zoom', 4500);
     setTimeout(() => {
       if (!sensorOn && arOn) toast('Sensor gerak tidak terbaca. Geser layar dengan jari untuk melihat sekeliling.', 6000);
     }, 1500);
@@ -241,40 +244,84 @@
     audio.pause();
   }
 
-  /* ---------- geser manual & ketuk ---------- */
+  /* ---------- geser manual, cubit zoom & ketuk ---------- */
   let dragged = false, down = null;
   const stage = $('#ar');
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.hud')) return; down = { x: e.clientX, y: e.clientY, moved: false }; dragged = false; });
+  const ptrs = new Map(); let pinch0 = null;
+  const dist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  const quietDrag = (ms) => setTimeout(() => (dragged = false), ms);
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.hud') || e.target.closest('#zoombar')) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) { down = { x: e.clientX, y: e.clientY, moved: false }; dragged = false; }
+    else if (ptrs.size === 2) { down = null; dragged = true; pinch0 = { d: dist(), z: zoom }; }
+  });
   stage.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size >= 2) { if (pinch0) zoom = clampZ(pinch0.z * dist() / pinch0.d); dragged = true; return; }
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!down.moved && Math.hypot(dx, dy) < 10) return;
     down.moved = true; dragged = true;
-    yaw -= dx * 0.18; pitch += dy * 0.18;
+    yaw -= (dx * 0.18) / zoom; pitch += (dy * 0.18) / zoom;
     if (!sensorOn) pitch = Math.max(-80, Math.min(80, pitch));
     down.x = e.clientX; down.y = e.clientY;
   });
-  const endDrag = () => { down = null; setTimeout(() => (dragged = false), 60); };
-  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  const endPtr = (e) => {
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch0 = null;
+    if (ptrs.size === 0) { down = null; quietDrag(60); } else { down = null; dragged = true; quietDrag(250); }
+  };
+  stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom = clampZ(zoom * (e.deltaY < 0 ? 1.12 : 0.89)); }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));   // cegah zoom halaman di iOS
+  $('#zIn').addEventListener('click', () => { zoom = clampZ(zoom * 1.3); });
+  $('#zOut').addEventListener('click', () => { zoom = clampZ(zoom / 1.3); });
 
-  /* ---------- lightbox ---------- */
+  /* ---------- lightbox (zoom & geser) ---------- */
+  const LB = { s: 1, x: 0, y: 0, img: null }; const lbp = new Map(); let lbPinch = null, lbPan = null, lastTap = 0;
+  function lbApply() {
+    const im = LB.img; if (!im) return;
+    const mx = Math.max(0, (im.clientWidth * LB.s - $('#lbBody').clientWidth) / 2), my = Math.max(0, (im.clientHeight * LB.s - $('#lbBody').clientHeight) / 2);
+    LB.x = Math.max(-mx, Math.min(mx, LB.x)); LB.y = Math.max(-my, Math.min(my, LB.y));
+    if (LB.s <= 1.001) { LB.x = 0; LB.y = 0; }
+    im.style.transform = 'translate(' + LB.x + 'px,' + LB.y + 'px) scale(' + LB.s + ')';
+  }
+  const lbDist = () => { const [a, b] = [...lbp.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  const lbBody = $('#lbBody');
+  lbBody.addEventListener('pointerdown', (e) => {
+    if (!LB.img || e.target !== LB.img) return;
+    lbp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (lbp.size === 2) { lbPinch = { d: lbDist(), s: LB.s }; lbPan = null; }
+    else { lbPan = { x: e.clientX, y: e.clientY }; const t = Date.now(); if (t - lastTap < 300) { LB.s = LB.s > 1.2 ? 1 : 2.5; lbApply(); } lastTap = t; }
+  });
+  lbBody.addEventListener('pointermove', (e) => {
+    if (!lbp.has(e.pointerId)) return;
+    lbp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (lbp.size >= 2 && lbPinch) { LB.s = Math.max(1, Math.min(6, lbPinch.s * lbDist() / lbPinch.d)); lbApply(); }
+    else if (lbPan && LB.s > 1) { LB.x += e.clientX - lbPan.x; LB.y += e.clientY - lbPan.y; lbPan = { x: e.clientX, y: e.clientY }; lbApply(); }
+  });
+  const lbEnd = (e) => { lbp.delete(e.pointerId); if (lbp.size < 2) lbPinch = null; lbPan = lbp.size === 1 ? { ...[...lbp.values()][0] } : null; };
+  lbBody.addEventListener('pointerup', lbEnd); lbBody.addEventListener('pointercancel', lbEnd);
+  lbBody.addEventListener('wheel', (e) => { if (!LB.img) return; e.preventDefault(); LB.s = Math.max(1, Math.min(6, LB.s * (e.deltaY < 0 ? 1.15 : 0.87))); lbApply(); }, { passive: false });
+
   function openLightbox(p) {
-    const body = $('#lbBody'); body.innerHTML = '';
+    const body = $('#lbBody'); body.innerHTML = ''; LB.s = 1; LB.x = 0; LB.y = 0; LB.img = null; lbp.clear();
     if (p.tipe === 'video') {
       const v = document.createElement('video');
       v.src = p.src; v.controls = true; v.playsInline = true; v.autoplay = true; if (p.poster) v.poster = p.poster;
       body.appendChild(v); v.play().catch(() => { });
     } else {
-      const im = document.createElement('img'); im.src = p.src; im.alt = '';
-      im.addEventListener('click', () => im.classList.toggle('zoom'));
+      const im = document.createElement('img'); im.src = p.src; im.alt = ''; im.draggable = false; LB.img = im;
       body.appendChild(im);
     }
-    $('#lbCap').textContent = (p.ket || '') + (p.tipe !== 'video' ? (p.ket ? ' · ' : '') + 'ketuk gambar untuk zoom' : '');
+    $('#lbCap').textContent = (p.ket || '') + (p.tipe !== 'video' ? (p.ket ? ' · ' : '') + 'cubit dua jari atau ketuk dua kali untuk zoom' : '');
     $('#lightbox').classList.remove('hidden');
   }
   function closeLightbox() {
     const v = $('#lbBody video'); if (v) v.pause();
-    $('#lbBody').innerHTML = ''; $('#lightbox').classList.add('hidden');
+    LB.img = null; $('#lbBody').innerHTML = ''; $('#lightbox').classList.add('hidden');
   }
   $('#lbClose').addEventListener('click', closeLightbox);
 
