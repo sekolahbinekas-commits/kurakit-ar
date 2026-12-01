@@ -260,7 +260,7 @@
     if (!ptrs.has(e.pointerId)) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size >= 2) { if (pinch0) zoom = clampZ(pinch0.z * dist() / pinch0.d); dragged = true; return; }
-    if (!down) return;
+    if (!down || sensorOn) return;      // dengan sensor gerak: layar tidak bisa digeser, hanya zoom
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!down.moved && Math.hypot(dx, dy) < 10) return;
     down.moved = true; dragged = true;
