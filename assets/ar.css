@@ -39,7 +39,7 @@ a{color:#fcd34d}
 #dots i.on{background:#fcd34d;transform:scale(1.4)}
 
 /* panel melayang */
-.panel{position:absolute;left:0;top:0;width:440px;border-radius:22px;background:rgba(15,23,42,.82);border:2px solid rgba(255,255,255,.25);box-shadow:0 10px 40px rgba(0,0,0,.45);padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:border-color .2s,box-shadow .2s;cursor:pointer}
+.panel{position:absolute;left:0;top:0;transform-origin:0 0;width:440px;border-radius:22px;background:rgba(15,23,42,.82);border:2px solid rgba(255,255,255,.25);box-shadow:0 10px 40px rgba(0,0,0,.45);padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:border-color .2s,box-shadow .2s;cursor:pointer}
 .panel.focus{border-color:#fcd34d;box-shadow:0 0 0 4px rgba(252,211,77,.28),0 10px 50px rgba(0,0,0,.55)}
 .tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:99px;margin-bottom:10px}
 .tag.info{background:#fcd34d;color:#1e293b}

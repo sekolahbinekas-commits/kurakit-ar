@@ -162,7 +162,7 @@
     let hd = Math.atan2(dx, dy);
     if (Math.abs(dz) > 0.85) hd = Math.atan2(Rc[1], Rc[4]);       // HP menghadap ke bawah: pakai arah atas HP
     h0 = hd;
-    el0 = Math.max(-0.6, Math.min(0.17, Math.asin(Math.max(-1, Math.min(1, dz)))));
+    el0 = 0;                                                     // dikunci sejajar pandangan mata
     placePanels(); needRef = false;
   }
 
@@ -186,20 +186,23 @@
     if (!needRef) updateFocus();
     raf = requestAnimationFrame(loop);
   }
+  let lastLab = '';
+  function setLabel(t) { if (t !== lastLab) { lastLab = t; $('#hudLabel').textContent = t; } }
   function updateFocus() {
     const d = [-Rc[2], -Rc[5], -Rc[8]];
     let best = -1, bd = 0.94;
     nodes.forEach((n, i) => { const v = d[0] * n.nf[0] + d[1] * n.nf[1] + d[2] * n.nf[2]; if (v > bd) { bd = v; best = i; } });
-    if (best === focusIdx) return;
-    focusIdx = best;
-    nodes.forEach((n, i) => n.el.classList.toggle('focus', i === best));
-    $('#dots').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i === best));
-    const lab = $('#hudLabel');
-    if (best < 0) lab.textContent = needRef ? '' : 'Putar HP pelan-pelan ke kanan ➜';
-    else {
-      const p = PANELS[best];
-      lab.textContent = p.tipe === 'info' ? 'Cerita karya' : TAG[p.tipe][1].replace('BEHIND THE SCENE', 'Behind the scene').replace('BLUEPRINT', 'Blueprint').replace('· VIDEO', '· video') + (p.ket ? ' — ' + p.ket : '');
+    if (best !== focusIdx) {
+      focusIdx = best;
+      nodes.forEach((n, i) => n.el.classList.toggle('focus', i === best));
+      $('#dots').querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i === best));
     }
+    if (best >= 0) {
+      const p = PANELS[best];
+      setLabel(p.tipe === 'info' ? 'Cerita karya' : TAG[p.tipe][1].replace('BEHIND THE SCENE', 'Behind the scene').replace('BLUEPRINT', 'Blueprint').replace('· VIDEO', '· video') + (p.ket ? ' — ' + p.ket : ''));
+    } else if (d[2] < -0.42) setLabel('⬆ Angkat HP sejajar pandangan mata');
+    else if (d[2] > 0.42) setLabel('⬇ Turunkan HP sejajar pandangan mata');
+    else setLabel('Putar HP pelan-pelan ke kanan ➜');
   }
 
   /* ---------- mulai / berhenti AR ---------- */
@@ -214,7 +217,7 @@
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try { ok = (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch (e) { ok = false; }
     }
-    show('ar'); t0 = performance.now(); arOn = true; sensorOn = false; Rc = null; needRef = true; yaw = 0; pitch = 0; focusIdx = -1;
+    show('ar'); t0 = performance.now(); arOn = true; sensorOn = false; Rc = null; needRef = true; yaw = 0; pitch = 0; focusIdx = -1; lastLab = '';
     buildWorld();
     $('#cam').classList.add('off');
     window.addEventListener('deviceorientation', onOrient);   // tetap dipasang; kalau ditolak, tidak ada data masuk
