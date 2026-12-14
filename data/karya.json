@@ -6,6 +6,31 @@
   },
   "karya": [
     {
+      "id": "01-ondel-ondel-botol-bekas",
+      "judul": "Ondel-Ondel Botol Bekas",
+      "pembuat": "Ayya & Fasya",
+      "kelas": "Yellow Motekar",
+      "cerita": "Ondel-ondel ini dibuat dari botol minum plastik bekas. Bajunya dari kain spunbond, sarungnya dari kertas kado batik, dan kembang kelapa di atas kepalanya dari kertas metalik atau rumbai. Semua bahan memanfaatkan barang bekas.",
+      "blueprint": [
+        {
+          "file": "blueprint-1.jpg",
+          "ket": "Tampak depan beserta nama dan bahan tiap bagian"
+        },
+        {
+          "file": "blueprint-2.jpg",
+          "ket": "Bahan dan alat yang dipakai"
+        }
+      ],
+      "bts": [
+        {
+          "jenis": "video",
+          "file": "bts-1.mp4",
+          "poster": "bts-1-poster.jpg",
+          "ket": "Proses pembuatan ondel-ondel botol bekas"
+        }
+      ]
+    },
+    {
       "id": "contoh-01",
       "contoh": true,
       "judul": "Robot Botol (contoh)",
@@ -14,12 +39,27 @@
       "cerita": "Ini adalah karya contoh. Robot ini dibuat dari botol bekas dan kardus. Ganti teks ini dengan cerita asli dari anak atau guru: dari mana idenya, bagaimana cara membuatnya, dan apa yang dipelajari.",
       "narasi": "narasi.mp3",
       "blueprint": [
-        { "file": "blueprint-1.jpg", "ket": "Rancangan tampak depan beserta ukurannya" },
-        { "file": "blueprint-2.jpg", "ket": "Tampak samping dan daftar bahan" }
+        {
+          "file": "blueprint-1.jpg",
+          "ket": "Rancangan tampak depan beserta ukurannya"
+        },
+        {
+          "file": "blueprint-2.jpg",
+          "ket": "Tampak samping dan daftar bahan"
+        }
       ],
       "bts": [
-        { "jenis": "foto", "file": "bts-1.jpg", "ket": "Mengumpulkan dan membersihkan botol bekas" },
-        { "jenis": "video", "file": "bts-2.mp4", "poster": "bts-2-poster.jpg", "ket": "Proses merakit robot" }
+        {
+          "jenis": "foto",
+          "file": "bts-1.jpg",
+          "ket": "Mengumpulkan dan membersihkan botol bekas"
+        },
+        {
+          "jenis": "video",
+          "file": "bts-2.mp4",
+          "poster": "bts-2-poster.jpg",
+          "ket": "Proses merakit robot"
+        }
       ]
     }
   ]
